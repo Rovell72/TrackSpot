@@ -1,31 +1,766 @@
 {% extends 'base.html' %}
-{% block title %}Личный кабинет — TrackSpot{% endblock %}
-{% block content %}
-<div class="panel panel--medium">
-    <h2 class="panel__title">Личный кабинет</h2>
-    <div class="profile">
-        <aside class="profile__side">
-            {% if user.profile.avatar %}
-                <img class="profile__avatar" src="{{ user.profile.avatar.url }}" alt="Аватар">
-            {% else %}
-                <div class="profile__avatar">{{ user.username|slice:":1"|upper }}</div>
-            {% endif %}
-            <h3 class="profile__name">{{ user.username }}</h3>
-            <span class="badge{% if user.profile.role == 'artist' %} badge--artist{% endif %}">{{ user.profile.get_role_display }}</span>
-        </aside>
+{% load static %}
+{% block title %}{{ profile_user.username }} — TrackSpot{% endblock %}
+{% block extra_css %}
+<style>
+/* Profile Header */
+.profile-header {
+    position: relative;
+    width: 100%;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    border-radius: 0 0 12px 12px;
+    overflow: hidden;
+    margin: -24px -16px 0 -16px;
+}
 
-        <section>
-            <h3>Редактировать данные</h3>
-            <form method="POST" enctype="multipart/form-data" class="form" novalidate>
-                {% csrf_token %}
-                {% if u_form.errors or p_form.errors %}
-                    <div class="alert alert--error">Не удалось сохранить: исправьте ошибки ниже.</div>
+.profile-header__cover {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    opacity: 0.9;
+}
+
+.profile-header__cover-placeholder {
+    width: 100%;
+    height: 280px;
+    background: linear-gradient(135deg, #f50 0%, #e64a00 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-header__cover-placeholder svg {
+    width: 80px;
+    height: 80px;
+    opacity: 0.3;
+    color: #fff;
+}
+
+.profile-header__content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 24px 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-end;
+    background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 50%, transparent 100%);
+}
+
+.profile-header__avatar-wrapper {
+    position: relative;
+    flex-shrink: 0;
+    width: 120px;
+    height: 120px;
+    margin-bottom: -60px;
+}
+
+.profile-header__avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #fff;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    background: var(--orange);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 48px;
+    font-weight: 700;
+}
+
+.profile-header__avatar-placeholder {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 4px solid #fff;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    background: var(--orange);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 48px;
+    font-weight: 700;
+}
+
+.profile-header__info {
+    flex: 1;
+    min-width: 200px;
+    color: #fff;
+}
+
+.profile-header__name-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.profile-header__name {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.profile-header__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.profile-header__badge--artist {
+    background: var(--orange);
+    color: #fff;
+}
+
+.profile-header__badge--listener {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+}
+
+.profile-header__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 14px;
+    opacity: 0.85;
+    margin-bottom: 8px;
+}
+
+.profile-header__meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.profile-header__meta-item svg {
+    width: 16px;
+    height: 16px;
+    opacity: 0.7;
+}
+
+.profile-header__bio {
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+    max-width: 600px;
+}
+
+.profile-header__stats {
+    display: flex;
+    gap: 24px;
+    padding: 0 16px;
+    flex-wrap: wrap;
+}
+
+.profile-header__stat {
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.profile-header__stat:hover {
+    opacity: 0.7;
+}
+
+.profile-header__stat-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.2;
+}
+
+.profile-header__stat-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    opacity: 0.7;
+}
+
+.profile-header__actions {
+    margin-left: auto;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+/* Profile Tabs */
+.profile-tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--line);
+    margin: 0 -16px;
+    padding: 0 16px;
+    background: #fff;
+    position: sticky;
+    top: 46px;
+    z-index: 5;
+}
+
+.profile-tab {
+    padding: 16px 8px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+    transition: color 0.2s, border-color 0.2s;
+    white-space: nowrap;
+}
+
+.profile-tab:hover {
+    color: var(--dark);
+}
+
+.profile-tab--active {
+    color: var(--orange);
+    border-bottom-color: var(--orange);
+}
+
+.profile-tab__count {
+    margin-left: 6px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    background: var(--line);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.profile-tab--active .profile-tab__count {
+    background: var(--orange);
+    color: #fff;
+}
+
+/* Track Grid */
+.track-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+    padding: 24px 16px 0;
+}
+
+.track-grid__item {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.track-grid__item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+}
+
+.track-grid__cover {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+}
+
+.track-grid__cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+}
+
+.track-grid__item:hover .track-grid__cover img {
+    transform: scale(1.05);
+}
+
+.track-grid__cover-placeholder {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #f50 0%, #e64a00 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.track-grid__cover-placeholder svg {
+    width: 48px;
+    height: 48px;
+    opacity: 0.5;
+    color: #fff;
+}
+
+.track-grid__play-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.track-grid__item:hover .track-grid__play-overlay {
+    opacity: 1;
+}
+
+.track-grid__play-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--orange);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transform: scale(0.9);
+    transition: transform 0.2s, background 0.2s;
+}
+
+.track-grid__play-btn:hover {
+    background: var(--orange-dark);
+    transform: scale(1);
+}
+
+.track-grid__play-btn svg {
+    width: 24px;
+    height: 24px;
+    color: #fff;
+    margin-left: 2px;
+}
+
+.track-grid__info {
+    padding: 14px;
+}
+
+.track-grid__title {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.track-grid__author {
+    margin: 0 0 4px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.track-grid__meta {
+    display: flex;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.track-grid__meta-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.track-grid__meta-item svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* Empty State */
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+
+.empty-state__icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: #fff1ea;
+    color: var(--orange);
+    display: grid;
+    place-items: center;
+    font-size: 32px;
+}
+
+.empty-state__title {
+    margin: 0 0 8px;
+    font-size: 18px;
+    color: var(--dark);
+}
+
+.empty-state__text {
+    margin: 0 0 20px;
+    color: var(--muted);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .profile-header {
+        margin: -16px -16px 0 -16px;
+        border-radius: 0 0 8px 8px;
+    }
+
+    .profile-header__cover,
+    .profile-header__cover-placeholder {
+        height: 200px;
+    }
+
+    .profile-header__content {
+        padding: 16px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .profile-header__avatar-wrapper {
+        width: 100px;
+        height: 100px;
+        margin-bottom: -50px;
+    }
+
+    .profile-header__avatar,
+    .profile-header__avatar-placeholder {
+        width: 100px;
+        height: 100px;
+        font-size: 40px;
+    }
+
+    .profile-header__name {
+        font-size: 26px;
+    }
+
+    .profile-header__stats {
+        padding: 0;
+        width: 100%;
+    }
+
+    .profile-header__actions {
+        margin-left: 0;
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .profile-tabs {
+        margin: 0 -16px;
+        padding: 0 16px;
+        overflow-x: auto;
+        white-space: nowrap;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .track-grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 16px;
+        padding: 16px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page" style="padding: 0; max-width: 100%;">
+    <!-- Profile Header -->
+    <header class="profile-header">
+        {% if profile_user.profile.cover %}
+            <img class="profile-header__cover" src="{{ profile_user.profile.cover.url }}" alt="Обложка профиля">
+        {% else %}
+            <div class="profile-header__cover-placeholder" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                    <path d="M8 21h8M12 17v4"/>
+                </svg>
+            </div>
+        {% endif %}
+
+        <div class="profile-header__content">
+            <div class="profile-header__avatar-wrapper">
+                {% if profile_user.profile.avatar %}
+                    <img class="profile-header__avatar" src="{{ profile_user.profile.avatar.url }}" alt="{{ profile_user.username }}">
+                {% else %}
+                    <div class="profile-header__avatar-placeholder">{{ profile_user.username|slice:":1"|upper }}</div>
                 {% endif %}
-                {% include 'includes/form_fields.html' with form=u_form %}
-                {% include 'includes/form_fields.html' with form=p_form %}
-                <button type="submit" class="btn">Сохранить изменения</button>
-            </form>
-        </section>
+            </div>
+
+            <div class="profile-header__info">
+                <div class="profile-header__name-row">
+                    <h1 class="profile-header__name">{{ profile_user.username }}</h1>
+                    <span class="profile-header__badge {% if profile_user.profile.role == 'artist' %}profile-header__badge--artist{% else %}profile-header__badge--listener{% endif %}">
+                        {{ profile_user.profile.get_role_display }}
+                    </span>
+                </div>
+
+                <div class="profile-header__meta">
+                    {% if profile_user.profile.location %}
+                    <span class="profile-header__meta-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                            <circle cx="12" cy="10" r="3"/>
+                        </svg>
+                        {{ profile_user.profile.location }}
+                    </span>
+                    {% endif %}
+                    {% if profile_user.profile.website %}
+                    <a class="profile-header__meta-item" href="{{ profile_user.profile.website }}" target="_blank" rel="noopener">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M2 12h20M12 2v20"/>
+                        </svg>
+                        {{ profile_user.profile.website|truncatechars:30 }}
+                    </a>
+                    {% endif %}
+                    {% if profile_user.date_joined %}
+                    <span class="profile-header__meta-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                            <path d="M16 2v4M8 2v4M3 10h18"/>
+                        </svg>
+                        На TrackSpot с {{ profile_user.date_joined|date:"F Y" }}
+                    </span>
+                    {% endif %}
+                </div>
+
+                {% if profile_user.profile.bio %}
+                <p class="profile-header__bio">{{ profile_user.profile.bio }}</p>
+                {% endif %}
+            </div>
+
+            <div class="profile-header__stats">
+                <div class="profile-header__stat">
+                    <span class="profile-header__stat-value">{{ tracks_count }}</span>
+                    <span class="profile-header__stat-label">Треков</span>
+                </div>
+                <div class="profile-header__stat">
+                    <span class="profile-header__stat-value">{{ profile_user.profile.followers_count }}</span>
+                    <span class="profile-header__stat-label">Подписчиков</span>
+                </div>
+                <div class="profile-header__stat">
+                    <span class="profile-header__stat-value">{{ profile_user.profile.following_count }}</span>
+                    <span class="profile-header__stat-label">Подписок</span>
+                </div>
+            </div>
+
+            {% if is_own_profile %}
+            <div class="profile-header__actions">
+                <a href="{% url 'profile_edit' %}" class="btn btn--secondary">Редактировать профиль</a>
+                <a href="{% url 'upload_track' %}" class="btn">Загрузить трек</a>
+            </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Profile Tabs -->
+    <nav class="profile-tabs" role="tablist" aria-label="Разделы профиля">
+        <button class="profile-tab profile-tab--active" role="tab" aria-selected="true" aria-controls="tracks-panel" id="tracks-tab">
+            Треки
+            {% if tracks_count > 0 %}
+                <span class="profile-tab__count">{{ tracks_count }}</span>
+            {% endif %}
+        </button>
+        <button class="profile-tab" role="tab" aria-selected="false" aria-controls="albums-panel" id="albums-tab" tabindex="-1">
+            Альбомы
+            <span class="profile-tab__count">0</span>
+        </button>
+        <button class="profile-tab" role="tab" aria-selected="false" aria-controls="playlists-panel" id="playlists-tab" tabindex="-1">
+            Плейлисты
+            <span class="profile-tab__count">0</span>
+        </button>
+        <button class="profile-tab" role="tab" aria-selected="false" aria-controls="likes-panel" id="likes-tab" tabindex="-1">
+            Лайки
+            <span class="profile-tab__count">0</span>
+        </button>
+        <button class="profile-tab" role="tab" aria-selected="false" aria-controls="reposts-panel" id="reposts-tab" tabindex="-1">
+            Репосты
+            <span class="profile-tab__count">0</span>
+        </button>
+    </nav>
+
+    <!-- Tracks Panel -->
+    <div class="track-grid" role="tabpanel" id="tracks-panel" aria-labelledby="tracks-tab">
+        {% if tracks %}
+            {% for track in tracks %}
+            <article class="track-grid__item">
+                <div class="track-grid__cover">
+                    {% if track.cover %}
+                        <img src="{{ track.cover.url }}" alt="{{ track.title }}">
+                    {% else %}
+                        <div class="track-grid__cover-placeholder" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M10 8l4 4-4 4"/>
+                            </svg>
+                        </div>
+                    {% endif %}
+                    <div class="track-grid__play-overlay" aria-hidden="true">
+                        <button class="track-grid__play-btn" type="button" aria-label="Воспроизвести {{ track.title }}">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="track-grid__info">
+                    <h3 class="track-grid__title">{{ track.title }}</h3>
+                    <p class="track-grid__author">{{ track.author.username }}</p>
+                    <div class="track-grid__meta">
+                        <span class="track-grid__meta-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 6v6l4 2"/>
+                            </svg>
+                            {{ track.created_at|date:"d.m.Y" }}
+                        </span>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="36" height="36">
+                        <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+                        <path d="M12 6v6l4 2"/>
+                    </svg>
+                </div>
+                <h2 class="empty-state__title">Треков пока нет</h2>
+                <p class="empty-state__text">{% if is_own_profile %}Загрузите свой первый трек, чтобы начать делиться музыкой{% else %}У этого пользователя пока нет треков{% endif %}</p>
+                {% if is_own_profile %}
+                    <a href="{% url 'upload_track' %}" class="btn">Загрузить трек</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Empty panels for other tabs -->
+    <div class="track-grid" role="tabpanel" id="albums-panel" aria-labelledby="albums-tab" hidden>
+        <div class="empty-state">
+            <div class="empty-state__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="36" height="36">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                    <path d="M8 21h8M12 17v4"/>
+                </svg>
+            </div>
+            <h2 class="empty-state__title">Альбомов пока нет</h2>
+            <p class="empty-state__text">Функция альбомов будет доступна позже</p>
+        </div>
+    </div>
+
+    <div class="track-grid" role="tabpanel" id="playlists-panel" aria-labelledby="playlists-tab" hidden>
+        <div class="empty-state">
+            <div class="empty-state__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="36" height="36">
+                    <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+                    <path d="M12 6v6l4 2"/>
+                </svg>
+            </div>
+            <h2 class="empty-state__title">Плейлистов пока нет</h2>
+            <p class="empty-state__text">Функция плейлистов будет доступна позже</p>
+        </div>
+    </div>
+
+    <div class="track-grid" role="tabpanel" id="likes-panel" aria-labelledby="likes-tab" hidden>
+        <div class="empty-state">
+            <div class="empty-state__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="36" height="36">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+            </div>
+            <h2 class="empty-state__title">Лайков пока нет</h2>
+            <p class="empty-state__text">Понравившиеся треки будут здесь</p>
+        </div>
+    </div>
+
+    <div class="track-grid" role="tabpanel" id="reposts-panel" aria-labelledby="reposts-tab" hidden>
+        <div class="empty-state">
+            <div class="empty-state__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="36" height="36">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                    <polyline points="15 3 21 3 21 9"/>
+                    <path d="M22 22H7a2 2 0 0 1-2-2v-7"/>
+                    <path d="M14 2h6v6"/>
+                </svg>
+            </div>
+            <h2 class="empty-state__title">Репостов пока нет</h2>
+            <p class="empty-state__text">Репосты будут здесь</p>
+        </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Tab switching
+    const tabs = document.querySelectorAll('.profile-tab');
+    const panels = document.querySelectorAll('[role="tabpanel"]');
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            const targetId = this.getAttribute('aria-controls');
+
+            // Update tabs
+            tabs.forEach(t => {
+                t.classList.remove('profile-tab--active');
+                t.setAttribute('aria-selected', 'false');
+                t.setAttribute('tabindex', '-1');
+            });
+            this.classList.add('profile-tab--active');
+            this.setAttribute('aria-selected', 'true');
+            this.setAttribute('tabindex', '0');
+
+            // Update panels
+            panels.forEach(panel => {
+                if (panel.id === targetId) {
+                    panel.hidden = false;
+                } else {
+                    panel.hidden = true;
+                }
+            });
+        });
+
+        // Keyboard navigation
+        tab.addEventListener('keydown', function(e) {
+            let index = Array.from(tabs).indexOf(this);
+            let newIndex = index;
+
+            if (e.key === 'ArrowRight') {
+                newIndex = (index + 1) % tabs.length;
+            } else if (e.key === 'ArrowLeft') {
+                newIndex = (index - 1 + tabs.length) % tabs.length;
+            } else if (e.key === 'Home') {
+                newIndex = 0;
+            } else if (e.key === 'End') {
+                newIndex = tabs.length - 1;
+            }
+
+            if (newIndex !== index) {
+                e.preventDefault();
+                tabs[newIndex].focus();
+                tabs[newIndex].click();
+            }
+        });
+    });
+});
+</script>
 {% endblock %}

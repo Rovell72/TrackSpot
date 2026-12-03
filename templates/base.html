@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}TrackSpot{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'style.css' %}">
+    {% block extra_css %}{% endblock %}
     <meta name="csrf-token" content="{{ csrf_token }}">
 </head>
 <body>
@@ -17,5 +18,6 @@
     </main>
 
     {% include 'includes/footer.html' %}
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

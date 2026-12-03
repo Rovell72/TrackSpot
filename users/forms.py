@@ -20,4 +20,16 @@ class UserUpdateForm(forms.ModelForm):
 class ProfileUpdateForm(forms.ModelForm):
     class Meta:
         model = Profile
-        fields = ['avatar', 'bio']
+        fields = ['avatar', 'cover', 'bio', 'location', 'website', 'role']
+        widgets = {
+            'bio': forms.Textarea(attrs={'rows': 4}),
+            'location': forms.TextInput(attrs={'placeholder': 'Город, Страна'}),
+            'website': forms.URLInput(attrs={'placeholder': 'https://example.com'}),
+            'role': forms.Select(attrs={'class': 'form-control'}),
+        }
+        labels = {
+            'role': 'Тип аккаунта',
+        }
+        help_texts = {
+            'role': 'Выберите "Исполнитель", чтобы загружать треки',
+        }
