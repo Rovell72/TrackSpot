@@ -14,22 +14,18 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-import re
-
 from django.contrib import admin
-from django.urls import path, re_path, include
+from django.urls import path, include
 from django.conf import settings
-
-from core.views import media_file
+from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('core.urls')),
     path('users/', include('users.urls')),
     path('tracks/', include('tracks.urls')),
+    path('moderation/', include('moderation.urls')),
 ]
 
-# Файлы (аватарки, обложки, аудио) отдаются из базы данных, а не из папки media/
-urlpatterns += [
-    re_path(r'^%s(?P<name>.+)$' % re.escape(settings.MEDIA_URL.lstrip('/')), media_file, name='media_file'),
-]
+# Раздача файлов из media/ (работает при DEBUG = True)
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

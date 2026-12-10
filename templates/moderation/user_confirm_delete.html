@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Удаление аккаунта — TrackSpot{% endblock %}
+{% block content %}
+<div class="panel panel--narrow notice">
+    <div class="notice__icon notice__icon--danger">🗑</div>
+    <h2>Удаление аккаунта</h2>
+    <p>Удалить пользователя <b>{{ account.username }}</b>?<br>
+       Вместе с ним будут удалены его треки: {{ tracks_count }}.<br>
+       <span class="muted">Это действие нельзя отменить.</span></p>
+    <form method="POST">
+        {% csrf_token %}
+        <div class="btn-row">
+            <button type="submit" class="btn btn--danger">Да, удалить</button>
+            <a href="{% url 'moderation_panel' %}" class="btn btn--secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

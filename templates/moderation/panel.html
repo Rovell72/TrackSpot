@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Модерпанель — TrackSpot{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h2>Модерпанель</h2>
+    <span class="muted">Пользователей: {{ accounts|length }} · треков: {{ tracks|length }}</span>
+</div>
+
+<section class="panel mod-section">
+    <h3>Аккаунты</h3>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr><th>Имя</th><th>Email</th><th>Уровень</th><th>Регистрация</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for account, deletable in accounts %}
+                    <tr>
+                        <td>{{ account.username }}</td>
+                        <td>{{ account.email|default:"—" }}</td>
+                        <td>{% if account.profile.is_moderator %}Модератор{% else %}Автор{% endif %}</td>
+                        <td>{{ account.date_joined|date:"d.m.Y" }}</td>
+                        <td class="table__actions">
+                            {% if deletable %}
+                                <a class="btn btn--danger btn--small" href="{% url 'delete_user' account.pk %}">Удалить аккаунт</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel mod-section">
+    <h3>Треки</h3>
+    {% if tracks %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr><th>Название</th><th>Автор</th><th>Загружен</th><th>Прослушать</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {% for track in tracks %}
+                        <tr>
+                            <td>{{ track.title }}</td>
+                            <td>{{ track.author.username }}</td>
+                            <td>{{ track.created_at|date:"d.m.Y" }}</td>
+                            <td><audio controls preload="none" src="{{ track.audio_file.url }}"></audio></td>
+                            <td class="table__actions">
+                                <a class="btn btn--danger btn--small" href="{% url 'delete_track' track.pk %}?next={% url 'moderation_panel' %}">Удалить трек</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">Треков пока нет.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -8,9 +8,10 @@
        <span class="muted">Это действие нельзя отменить.</span></p>
     <form method="POST">
         {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next_url }}">
         <div class="btn-row">
             <button type="submit" class="btn btn--danger">Да, удалить</button>
-            <a href="{% url 'home' %}" class="btn btn--secondary">Отмена</a>
+            <a href="{{ next_url }}" class="btn btn--secondary">Отмена</a>
         </div>
     </form>
 </div>

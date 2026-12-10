@@ -1,25 +1,43 @@
 {% extends 'base.html' %}
-{% block title %}Лента треков — TrackSpot{% endblock %}
+{% load static %}
+{% block title %}Главная — TrackSpot{% endblock %}
 {% block content %}
-    <div class="page-head">
-        <h2>Лента треков</h2>
-        <span class="muted">{{ tracks|length }} шт.</span>
-    </div>
-
-    <div class="track-list">
-        {% for track in tracks %}
-            {% include 'includes/track_card.html' %}
-        {% empty %}
-            <div class="empty">
-                <div class="empty__icon">♫</div>
-                <h3>Пока нет ни одного трека</h3>
-                <p class="muted">Будьте первым!</p>
-                {% if user.is_authenticated %}
-                    <a class="btn" href="{% url 'upload_track' %}">Загрузить трек</a>
-                {% else %}
-                    <a class="btn" href="{% url 'register' %}">Создать аккаунт</a>
-                {% endif %}
+{% if tracks %}
+    <input type="search" id="search" class="search" placeholder="Поиск треков и исполнителей…">
+    <div class="top">
+        <section class="hero">
+            <div class="art" id="art">♫</div>
+            <div class="info">
+                <h1 id="title"></h1>
+                <p id="artist"></p>
+                <div class="controls">
+                    <button id="shuffle" title="Перемешать">⇄</button>
+                    <button id="prev" title="Предыдущий">⏮</button>
+                    <button id="play" class="play" title="Играть или пауза">▶</button>
+                    <button id="next" title="Следующий">⏭</button>
+                    <button id="repeat" title="Повтор">↻</button>
+                </div>
             </div>
-        {% endfor %}
+            <div class="progress">
+                <input type="range" id="seek" min="0" max="100" value="0" step="0.1" aria-label="Перемотка">
+                <div><span id="now">0:00</span><span id="total">0:00</span></div>
+            </div>
+        </section>
+        <section class="queue">
+            <h2>Очередь</h2>
+            <div id="queue"></div>
+        </section>
     </div>
+    <h2>Все треки</h2>
+    <div class="cards">
+        {% for track in tracks %}{% include 'includes/track_card.html' %}{% endfor %}
+    </div>
+    <audio id="audio"></audio>
+    <script src="{% static 'player.js' %}"></script>
+{% else %}
+    <div class="empty">
+        <h3>Пока нет ни одного трека</h3>
+        {% if user.is_authenticated %}<a class="btn" href="{% url 'upload_track' %}">Загрузить трек</a>{% else %}<a class="btn" href="{% url 'register' %}">Создать аккаунт</a>{% endif %}
+    </div>
+{% endif %}
 {% endblock %}

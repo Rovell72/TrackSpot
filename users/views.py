@@ -42,12 +42,12 @@ def profile(request):
 def password_reset_request(request):
     if request.method == 'POST':
         email = request.POST.get('email', '').strip().lower()
-        try:
-            user = User.objects.get(email__iexact=email)
+        # пустой email и модераторы через эту форму не восстанавливаются
+        user = User.objects.filter(email__iexact=email).first() if email else None
+        if user and not user.profile.is_moderator:
             request.session['reset_user_id'] = user.id
             return redirect('password_reset_set')
-        except User.DoesNotExist:
-            messages.error(request, 'Пользователь с таким email не найден.')
+        messages.error(request, 'Пользователь с таким email не найден.')
     return render(request, 'users/password_reset.html')
 
 
@@ -59,6 +59,10 @@ def password_reset_set(request):
     try:
         user = User.objects.get(id=user_id)
     except User.DoesNotExist:
+        request.session.pop('reset_user_id', None)
+        return redirect('password_reset')
+
+    if user.profile.is_moderator:
         request.session.pop('reset_user_id', None)
         return redirect('password_reset')
 

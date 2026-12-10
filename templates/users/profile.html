@@ -11,7 +11,7 @@
                 <div class="profile__avatar">{{ user.username|slice:":1"|upper }}</div>
             {% endif %}
             <h3 class="profile__name">{{ user.username }}</h3>
-            <span class="badge{% if user.profile.role == 'artist' %} badge--artist{% endif %}">{{ user.profile.get_role_display }}</span>
+            <span class="badge badge--artist">{{ user.profile.get_role_display }}</span>
         </aside>
 
         <section>
