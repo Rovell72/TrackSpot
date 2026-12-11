@@ -139,3 +139,18 @@ LOGIN_URL = 'login'
 
 
 STATICFILES_DIRS = [BASE_DIR / 'static']
+
+
+
+
+ALLOWED_HOSTS = [
+    '127.0.0.1',
+    'localhost',
+    '.ngrok-free.app',
+    '.ngrok-free.dev',
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://*.ngrok-free.app',
+    'https://*.ngrok-free.dev',
+]

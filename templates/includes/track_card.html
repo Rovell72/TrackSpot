@@ -4,6 +4,53 @@
         <span><b>{{ track.title }}</b><small>{{ track.author.username }}</small></span>
     </button>
     {% if track.description %}<p>{{ track.description }}</p>{% endif %}
+    {% if request.path != '/' %}<audio controls preload="none" src="{{ track.audio_file.url }}"></audio>{% endif %}
+    <p><a href="{% url 'track_detail' track.pk %}">Открыть трек</a> · <a href="{% url 'public_profile' track.author.username %}">{{ track.author.username }}</a></p>
+            <div class="track-card__interactions">
+                {% if user.is_authenticated %}
+                <button type="button" class="btn-icon btn-like {% if track.user_liked %}active{% endif %}" data-track-id="{{ track.pk }}" aria-label="Лайк">
+                    <svg viewBox="0 0 24 24" fill="{% if track.user_liked %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                    </svg>
+                    <span class="like-count">{{ track.likes_count_annotated|default:track.likes_count }}</span>
+                </button>
+
+                <button type="button" class="btn-icon btn-repost {% if track.user_reposted %}active{% endif %}" data-track-id="{{ track.pk }}" aria-label="Репост">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                        <polyline points="15 3 21 3 21 9"/>
+                        <path d="M22 22H7a2 2 0 0 1-2-2v-7"/>
+                        <path d="M14 2h6v6"/>
+                    </svg>
+                    <span class="repost-count">{{ track.reposts_count_annotated|default:track.reposts_count }}</span>
+                </button>
+                {% else %}
+                <a href="{% url 'login' %}?next={{ request.path }}" class="btn-icon btn-like" aria-label="Войдите, чтобы лайкнуть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                    </svg>
+                    <span class="like-count">{{ track.likes_count_annotated|default:track.likes_count }}</span>
+                </a>
+
+                <a href="{% url 'login' %}?next={{ request.path }}" class="btn-icon btn-repost" aria-label="Войдите, чтобы репостнуть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                        <polyline points="15 3 21 3 21 9"/>
+                        <path d="M22 22H7a2 2 0 0 1-2-2v-7"/>
+                        <path d="M14 2h6v6"/>
+                    </svg>
+                    <span class="repost-count">{{ track.reposts_count_annotated|default:track.reposts_count }}</span>
+                </a>
+                {% endif %}
+
+                <a href="{% url 'track_detail' track.pk %}" class="btn-icon btn-comment" aria-label="Комментарии">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    <span class="comment-count">{{ track.comments_count_annotated|default:track.comments_count }}</span>
+                </a>
+            </div>
+
     {% if user == track.author or user.profile.is_moderator %}
         <div class="card__actions">
             {% if user == track.author %}<a href="{% url 'edit_track' track.pk %}">Редактировать</a>{% endif %}

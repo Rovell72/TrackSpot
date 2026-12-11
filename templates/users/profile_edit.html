@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Редактировать профиль — TrackSpot{% endblock %}
+{% block content %}
+<div class="panel panel--medium">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <h2 class="panel__title" style="margin: 0;">Редактировать профиль</h2>
+        <a href="{% url 'profile' %}" class="btn btn--secondary btn--small">Назад к профилю</a>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="form" novalidate>
+        {% csrf_token %}
+        {% if u_form.errors or p_form.errors %}
+            <div class="alert alert--error">Не удалось сохранить: исправьте ошибки ниже.</div>
+        {% endif %}
+
+        <h3 style="margin-bottom: 16px; font-size: 16px;">Основные данные</h3>
+        {% include 'includes/form_fields.html' with form=u_form %}
+
+        <h3 style="margin: 24px 0 16px; font-size: 16px;">Профиль</h3>
+        {% include 'includes/form_fields.html' with form=p_form %}
+
+        <div class="btn-row">
+            <button type="submit" class="btn">Сохранить изменения</button>
+            <a href="{% url 'profile' %}" class="btn btn--secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

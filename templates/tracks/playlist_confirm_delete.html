@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Удалить плейлист — TrackSpot{% endblock %}
+{% block content %}
+<div class="panel panel--narrow">
+    <h2 class="panel__title">Удалить плейлист</h2>
+
+    <div class="confirm-delete">
+        <p>Вы уверены, что хотите удалить плейлист <strong>{{ playlist.title }}</strong>?</p>
+        <p class="muted">Это действие нельзя отменить. Сами треки удалены не будут.</p>
+
+        <form method="POST" class="confirm-delete__form">
+            {% csrf_token %}
+            <div class="confirm-delete__actions">
+                <button type="submit" class="btn btn--danger">Удалить</button>
+                <a href="{% url 'playlist_detail' playlist.pk %}" class="btn btn--secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.confirm-delete {
+    text-align: center;
+    padding: 24px 0;
+}
+
+.confirm-delete__actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 24px;
+}
+</style>
+{% endblock %}

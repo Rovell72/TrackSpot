@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Удалить комментарий — TrackSpot{% endblock %}
+{% block content %}
+<div class="panel panel--narrow">
+    <h2 class="panel__title">Удалить комментарий</h2>
+
+    <div class="confirm-delete">
+        <p>Вы уверены, что хотите удалить этот комментарий?</p>
+        <blockquote class="comment-quote">{{ comment.text }}</blockquote>
+
+        <form method="POST" class="confirm-delete__form">
+            {% csrf_token %}
+            <div class="confirm-delete__actions">
+                <button type="submit" class="btn btn--danger">Удалить</button>
+                <a href="{% url 'track_detail' comment.track.pk %}" class="btn btn--secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.comment-quote {
+    background: var(--bg-elevated);
+    border-left: 3px solid var(--orange);
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-style: italic;
+    color: var(--dark);
+    border-radius: 0 8px 8px 0;
+}
+
+.confirm-delete__actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 24px;
+}
+</style>
+{% endblock %}

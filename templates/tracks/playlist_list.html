@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% block title %}Мои плейлисты — TrackSpot{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h2>Мои плейлисты</h2>
+        <span class="muted">{{ playlists|length }} шт.</span>
+    </div>
+    <a href="{% url 'playlist_create' %}" class="btn">Создать плейлист</a>
+</div>
+
+<div class="playlist-grid">
+    {% for playlist in playlists %}
+    <article class="playlist-card">
+        <a href="{% url 'playlist_detail' playlist.pk %}" class="playlist-card__cover">
+            {% if playlist.cover %}
+                <img src="{{ playlist.cover.url }}" alt="{{ playlist.title }}">
+            {% else %}
+                <div class="playlist-card__cover-placeholder">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48">
+                        <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+                        <path d="M12 6v6l4 2"/>
+                    </svg>
+                </div>
+            {% endif %}
+            {% if not playlist.is_public %}
+            <span class="playlist-card__private-badge" title="Приватный">🔒</span>
+            {% endif %}
+        </a>
+        <div class="playlist-card__info">
+            <h3 class="playlist-card__title"><a href="{% url 'playlist_detail' playlist.pk %}">{{ playlist.title }}</a></h3>
+            <p class="playlist-card__meta">{{ playlist.tracks_count }} треков · {{ playlist.created_at|date:"d.m.Y" }}</p>
+            <div class="playlist-card__actions">
+                <a href="{% url 'playlist_edit' playlist.pk %}" class="btn btn--secondary btn--small">Редактировать</a>
+                <a href="{% url 'playlist_delete' playlist.pk %}" class="btn btn--danger btn--small">Удалить</a>
+            </div>
+        </div>
+    </article>
+    {% empty %}
+    <div class="empty-state">
+        <div class="empty-state__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="36" height="36">
+                <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+                <path d="M12 6v6l4 2"/>
+            </svg>
+        </div>
+        <h2 class="empty-state__title">Плейлистов пока нет</h2>
+        <p class="empty-state__text">Создайте свой первый плейлист, чтобы собирать любимые треки</p>
+        <a href="{% url 'playlist_create' %}" class="btn">Создать плейлист</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.playlist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.playlist-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.playlist-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+}
+
+.playlist-card__cover {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+}
+
+.playlist-card__cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+}
+
+.playlist-card:hover .playlist-card__cover img {
+    transform: scale(1.05);
+}
+
+.playlist-card__cover-placeholder {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #f50 0%, #e64a00 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.playlist-card__private-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(0,0,0,0.7);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.playlist-card__info {
+    padding: 16px;
+}
+
+.playlist-card__title {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.playlist-card__title a {
+    color: var(--dark);
+    text-decoration: none;
+}
+
+.playlist-card__title a:hover {
+    color: var(--orange);
+}
+
+.playlist-card__meta {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.playlist-card__actions {
+    display: flex;
+    gap: 8px;
+}
+
+@media (max-width: 768px) {
+    .playlist-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

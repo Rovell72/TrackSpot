@@ -1,0 +1,292 @@
+{% extends 'base.html' %}
+{% block title %}{{ playlist.title }} — TrackSpot{% endblock %}
+{% block content %}
+<div class="playlist-detail">
+    <header class="playlist-detail__header">
+        {% if playlist.cover %}
+            <img class="playlist-detail__cover" src="{{ playlist.cover.url }}" alt="{{ playlist.title }}">
+        {% else %}
+            <div class="playlist-detail__cover-placeholder" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="80" height="80">
+                    <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+                    <path d="M12 6v6l4 2"/>
+                </svg>
+            </div>
+        {% endif %}
+
+        <div class="playlist-detail__info">
+            <div class="playlist-detail__meta">
+                <a href="{% url 'public_profile' playlist.user.username %}" class="playlist-detail__author">
+                    {% if playlist.user.profile.avatar %}
+                        <img src="{{ playlist.user.profile.avatar.url }}" alt="{{ playlist.user.username }}" class="playlist-detail__author-avatar">
+                    {% else %}
+                        <div class="playlist-detail__author-avatar-placeholder">{{ playlist.user.username|slice:":1"|upper }}</div>
+                    {% endif %}
+                    <span>{{ playlist.user.username }}</span>
+                </a>
+                {% if not playlist.is_public %}
+                <span class="badge badge--private">Приватный</span>
+                {% endif %}
+            </div>
+
+            <h1 class="playlist-detail__title">{{ playlist.title }}</h1>
+
+            {% if playlist.description %}
+            <p class="playlist-detail__description">{{ playlist.description }}</p>
+            {% endif %}
+
+            <div class="playlist-detail__stats">
+                <span>{{ playlist.tracks_count }} треков</span>
+                <span>{{ playlist.created_at|date:"d.m.Y" }}</span>
+            </div>
+
+            {% if user == playlist.user %}
+            <div class="playlist-detail__actions">
+                <a href="{% url 'playlist_edit' playlist.pk %}" class="btn btn--secondary">Редактировать</a>
+                <a href="{% url 'playlist_delete' playlist.pk %}" class="btn btn--danger">Удалить</a>
+            </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="playlist-detail__tracks">
+        {% if tracks %}
+        <ol class="track-list track-list--numbered">
+            {% for track in tracks %}
+            <li class="track-list__item" data-track-id="{{ track.pk }}">
+                <div class="track-list__number">{{ forloop.counter }}</div>
+
+                {% if track.cover %}
+                    <img class="track-list__cover" src="{{ track.cover.url }}" alt="{{ track.title }}">
+                {% else %}
+                    <div class="track-list__cover-placeholder">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="24" height="24">
+                            <circle cx="12" cy="12" r="10"/><path d="M10 8l4 4-4 4"/>
+                        </svg>
+                    </div>
+                {% endif %}
+
+                <div class="track-list__info">
+                    <h3 class="track-list__title"><a href="{% url 'track_detail' track.pk %}">{{ track.title }}</a></h3>
+                    <span class="track-list__author"><a href="{% url 'public_profile' track.author.username %}">{{ track.author.username }}</a></span>
+                </div>
+
+                <div class="track-list__duration">
+                    <audio controls preload="none" class="track-list__audio">
+                        <source src="{{ track.audio_file.url }}">
+                    </audio>
+                </div>
+
+                <div class="track-list__actions">
+                    {% if user.is_authenticated %}
+                    <button type="button" class="btn-icon btn-like {% if track.user_liked %}active{% endif %}" data-track-id="{{ track.pk }}" aria-label="Лайк">
+                        <svg viewBox="0 0 24 24" fill="{% if track.user_liked %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                        </svg>
+                        <span class="like-count">{{ track.likes_count_annotated|default:track.likes_count }}</span>
+                    </button>
+
+                    <button type="button" class="btn-icon btn-repost {% if track.user_reposted %}active{% endif %}" data-track-id="{{ track.pk }}" aria-label="Репост">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                            <polyline points="15 3 21 3 21 9"/>
+                            <path d="M22 22H7a2 2 0 0 1-2-2v-7"/>
+                            <path d="M14 2h6v6"/>
+                        </svg>
+                        <span class="repost-count">{{ track.reposts_count_annotated|default:track.reposts_count }}</span>
+                    </button>
+                    {% else %}
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn-icon btn-like" aria-label="Войдите, чтобы лайкнуть">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                        </svg>
+                        <span class="like-count">{{ track.likes_count_annotated|default:track.likes_count }}</span>
+                    </a>
+
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn-icon btn-repost" aria-label="Войдите, чтобы репостнуть">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                            <polyline points="15 3 21 3 21 9"/>
+                            <path d="M22 22H7a2 2 0 0 1-2-2v-7"/>
+                            <path d="M14 2h6v6"/>
+                        </svg>
+                        <span class="repost-count">{{ track.reposts_count_annotated|default:track.reposts_count }}</span>
+                    </a>
+                    {% endif %}
+
+                    <button type="button" class="btn-icon btn-comment" data-track-id="{{ track.pk }}" aria-label="Комментарии">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                        <span class="comment-count">{{ track.comments_count }}</span>
+                    </button>
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="32" height="32">
+                    <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+                    <path d="M12 6v6l4 2"/>
+                </svg>
+            </div>
+            <h2 class="empty-state__title">В плейлисте пока нет треков</h2>
+            <p class="empty-state__text">Добавьте треки при редактировании плейлиста</p>
+            {% if user == playlist.user %}
+                <a href="{% url 'playlist_edit' playlist.pk %}" class="btn">Редактировать плейлист</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.playlist-detail { max-width: 800px; }
+
+.playlist-detail__header {
+    display: flex; gap: var(--space-6);
+    margin-bottom: var(--space-8); flex-wrap: wrap;
+}
+
+.playlist-detail__cover,
+.playlist-detail__cover-placeholder {
+    width: 300px; height: 300px;
+    border-radius: var(--radius-xl);
+    flex-shrink: 0; object-fit: cover;
+    box-shadow: var(--shadow-lg);
+}
+
+.playlist-detail__cover-placeholder {
+    background: linear-gradient(135deg, var(--brand-light) 0%, var(--brand) 100%);
+    display: flex; align-items: center; justify-content: center;
+}
+
+.playlist-detail__info { flex: 1; min-width: 280px; }
+
+.playlist-detail__meta {
+    display: flex; align-items: center; gap: var(--space-3);
+    margin-bottom: var(--space-3); flex-wrap: wrap;
+}
+
+.playlist-detail__author {
+    display: flex; align-items: center; gap: var(--space-2);
+    text-decoration: none; color: var(--dark);
+    transition: color var(--transition-fast);
+}
+.playlist-detail__author:hover { color: var(--brand); }
+
+.playlist-detail__author-avatar,
+.playlist-detail__author-avatar-placeholder {
+    width: 44px; height: 44px;
+    border-radius: 50%; object-fit: cover;
+    background: var(--brand-bg); color: var(--brand-dark);
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 15px;
+}
+
+.badge {
+    display: inline-flex; align-items: center;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.04em;
+}
+.badge--private { background: var(--bg); color: var(--text-muted); }
+
+.playlist-detail__title {
+    margin: 0 0 var(--space-2);
+    font-size: clamp(28px, 4vw, 36px);
+    font-weight: 700; letter-spacing: -0.02em;
+}
+
+.playlist-detail__description {
+    margin: 0 0 var(--space-4);
+    color: var(--text-secondary); line-height: 1.7;
+}
+
+.playlist-detail__stats {
+    display: flex; gap: var(--space-4);
+    font-size: 14px; color: var(--text-muted);
+    margin-bottom: var(--space-4);
+}
+
+.playlist-detail__actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+
+.playlist-detail__tracks { margin-top: var(--space-2); }
+
+.track-list--numbered { list-style: none; padding: 0; margin: 0; }
+
+.track-list__item {
+    display: grid;
+    grid-template-columns: 40px 56px 1fr auto;
+    gap: var(--space-4);
+    align-items: center;
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--line);
+    transition: background var(--transition-fast);
+}
+.track-list__item:last-child { border-bottom: none; }
+.track-list__item:hover { background: var(--bg-hover); }
+
+.track-list__number {
+    font-size: 14px; font-weight: 600;
+    color: var(--text-muted); text-align: right;
+}
+
+.track-list__cover,
+.track-list__cover-placeholder {
+    width: 56px; height: 56px;
+    border-radius: var(--radius-sm); object-fit: cover;
+}
+
+.track-list__cover-placeholder {
+    background: linear-gradient(135deg, var(--brand-light) 0%, var(--brand) 100%);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.7); font-size: 20px;
+}
+
+.track-list__info { min-width: 0; }
+
+.track-list__title { margin: 0 0 2px; font-size: 15px; font-weight: 600; }
+.track-list__title a { color: var(--dark); text-decoration: none; transition: color var(--transition-fast); }
+.track-list__title a:hover { color: var(--brand); }
+
+.track-list__author { font-size: 13px; color: var(--text-muted); }
+.track-list__author a { color: inherit; text-decoration: none; transition: color var(--transition-fast); }
+.track-list__author a:hover { color: var(--brand); }
+
+.track-list__audio { width: 200px; max-width: 100%; }
+
+.track-list__actions { display: flex; gap: var(--space-2); }
+
+@media (max-width: 768px) {
+    .playlist-detail__header { flex-direction: column; align-items: center; text-align: center; }
+    .playlist-detail__cover, .playlist-detail__cover-placeholder { width: 240px; height: 240px; }
+    .playlist-detail__meta { justify-content: center; }
+    .playlist-detail__actions { justify-content: center; }
+    .track-list__item {
+        grid-template-columns: 32px 48px 1fr;
+        grid-template-rows: auto auto; gap: var(--space-2) var(--space-3);
+    }
+    .track-list__actions { grid-column: 1 / -1; justify-content: flex-end; padding-top: var(--space-2); }
+    .track-list__audio { width: 100%; }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.btn-comment').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const trackId = this.dataset.trackId;
+            window.location.href = `/tracks/${trackId}/`;
+        });
+    });
+});
+</script>
+{% endblock %}
