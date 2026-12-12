@@ -26,7 +26,6 @@ async function load(n, autoplay) {
     items.forEach((b, i) => b.classList.toggle('active', i === n));
     $('seek').value = 0; $('seek').style.setProperty('--p', '0%');
     $('now').textContent = $('total').textContent = '0:00';
-    // файл загружается целиком, чтобы работала перемотка на сервере разработки
     const blob = await (await fetch(d.src)).blob();
     if (id !== request) return;
     URL.revokeObjectURL(audio.dataset.url);

@@ -8,7 +8,6 @@ from .decorators import moderator_required
 
 
 def can_delete(moderator, target):
-    """Нельзя удалить себя, суперпользователя и другого модератора."""
     if target == moderator or target.is_superuser:
         return False
     profile = getattr(target, 'profile', None)
@@ -32,7 +31,7 @@ def delete_user(request, pk):
 
     if request.method == 'POST':
         username = account.username
-        account.delete()  # вместе с профилем, треками и файлами
+        account.delete()
         messages.success(request, f'Аккаунт «{username}» удалён.')
         return redirect('moderation_panel')
 

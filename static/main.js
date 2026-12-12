@@ -15,7 +15,6 @@
         return headers;
     }
 
-    /* ===== Init ===== */
     function init() {
         document.querySelectorAll('.btn-like[data-track-id]').forEach(btn => {
             btn.addEventListener('click', () => handleLikeClick(btn));

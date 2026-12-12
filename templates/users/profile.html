@@ -37,7 +37,7 @@
 
 .profile-header__avatar-wrapper {
     position: relative; flex-shrink: 0;
-    width: 108px; height: 108px; margin-bottom: -54px;
+    width: 108px; height: 108px; margin-bottom: 0;
 }
 
 .profile-header__avatar,
@@ -227,7 +227,6 @@
 
 {% block content %}
 <div class="page" style="padding: 0; max-width: 100%;">
-    <!-- Profile Header -->
     <header class="profile-header">
         {% if profile_user.profile.cover %}
             <img class="profile-header__cover" src="{{ profile_user.profile.cover.url }}" alt="Обложка профиля">
@@ -322,7 +321,6 @@
         </div>
     </header>
 
-    <!-- Profile Tabs -->
     <nav class="profile-tabs" role="tablist" aria-label="Разделы профиля">
         <button class="profile-tab profile-tab--active" role="tab" aria-selected="true" aria-controls="tracks-panel" id="tracks-tab">
             Треки {% if tracks_count > 0 %}<span class="profile-tab__count">{{ tracks_count }}</span>{% endif %}
@@ -341,7 +339,6 @@
         </button>
     </nav>
 
-    <!-- Tracks Panel -->
     <div class="track-grid" role="tabpanel" id="tracks-panel" aria-labelledby="tracks-tab">
         {% if tracks %}
             {% for track in tracks %}
@@ -392,7 +389,6 @@
         {% endif %}
     </div>
 
-    <!-- Albums Panel (placeholder) -->
     <div class="track-grid" role="tabpanel" id="albums-panel" aria-labelledby="albums-tab" hidden>
         <div class="empty-state">
             <div class="empty-state__icon" aria-hidden="true">
@@ -405,7 +401,6 @@
         </div>
     </div>
 
-    <!-- Playlists Panel -->
     <div class="track-grid" role="tabpanel" id="playlists-panel" aria-labelledby="playlists-tab" hidden>
         {% if playlists %}
             {% for playlist in playlists %}
@@ -455,7 +450,6 @@
         {% endif %}
     </div>
 
-    <!-- Likes Panel -->
     <div class="track-grid" role="tabpanel" id="likes-panel" aria-labelledby="likes-tab" hidden>
         {% if liked_tracks %}
             {% for track in liked_tracks %}
@@ -503,7 +497,6 @@
         {% endif %}
     </div>
 
-    <!-- Reposts Panel -->
     <div class="track-grid" role="tabpanel" id="reposts-panel" aria-labelledby="reposts-tab" hidden>
         {% if reposted_tracks %}
             {% for track in reposted_tracks %}

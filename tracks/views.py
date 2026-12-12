@@ -49,7 +49,6 @@ def delete_track(request, pk):
     if track.author != request.user and not request.user.profile.is_moderator:
         return HttpResponseForbidden("Вы не можете удалить чужой трек.")
 
-    # куда вернуться после удаления (например, в модерпанель)
     next_url = request.POST.get('next') or request.GET.get('next', '')
     if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
         next_url = reverse('home')

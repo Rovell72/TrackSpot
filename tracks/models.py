@@ -50,7 +50,6 @@ class Playlist(models.Model):
 
     @property
     def duration(self):
-        # Could be calculated from track durations if we add duration field
         return 0
 
 

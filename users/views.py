@@ -145,7 +145,6 @@ def profile_edit(request):
 def password_reset_request(request):
     if request.method == 'POST':
         email = request.POST.get('email', '').strip().lower()
-        # пустой email и модераторы через эту форму не восстанавливаются
         user = User.objects.filter(email__iexact=email).first() if email else None
         if user and not user.profile.is_moderator:
             request.session['reset_user_id'] = user.id
