@@ -1260,3 +1260,12 @@ body { display:grid; grid-template-columns:230px minmax(0,1fr); min-height:100vh
 .btn-icon svg { width:18px; height:18px; } .btn-icon.active { color:var(--brand); }
 .card audio { width:100%; }
 .playlist-detail, .track-detail, .profile-header { color:var(--text); }
+
+
+
+
+
+
+#volume { appearance:none; width:110px; height:5px; border-radius:5px; cursor:pointer; margin-left:8px; background:linear-gradient(90deg,var(--orange) var(--p,100%),var(--line) var(--p,100%)); }
+#volume::-webkit-slider-thumb { appearance:none; width:14px; height:14px; border-radius:50%; background:#d9c4ff; }
+#volume::-moz-range-thumb { width:14px; height:14px; border:0; border-radius:50%; background:#d9c4ff; }

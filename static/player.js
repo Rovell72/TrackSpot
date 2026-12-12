@@ -56,4 +56,23 @@ $('search').oninput = e => {
     const q = e.target.value.toLowerCase();
     cards.forEach((c, i) => c.hidden = items[i].hidden = !(c.dataset.title + ' ' + c.dataset.artist).toLowerCase().includes(q));
 };
+
+
+
+const setVolume = v => {
+    audio.volume = v; audio.muted = v == 0;
+    $('volume').value = v; $('volume').style.setProperty('--p', v * 100 + '%');
+    $('mute').textContent = v == 0 ? '🔇' : '🔊';
+    try { localStorage.setItem('volume', v); } catch (e) {}
+};
+$('volume').oninput = e => setVolume(+e.target.value);
+let lastVolume = 1;
+$('mute').onclick = () => {
+    if (audio.volume > 0) { lastVolume = audio.volume; setVolume(0); } else setVolume(lastVolume || 1);
+};
+let saved = 1;
+try { saved = parseFloat(localStorage.getItem('volume') ?? 1); } catch (e) {}
+setVolume(isNaN(saved) ? 1 : saved);
+
+
 load(0, false);
